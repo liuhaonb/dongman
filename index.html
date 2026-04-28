@@ -32,7 +32,7 @@
                         </svg>
                     </button>
                 </div>
-                <button class="upload-btn">上传</button>
+                <button class="upload-btn" id="upload-btn">上传</button>
             </div>
         </div>
     </nav>
@@ -295,6 +295,80 @@
                 <div class="related-grid" id="related-grid">
                     <!-- 相关图片将通过JavaScript动态生成 -->
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 上传模态框 -->
+    <div class="modal" id="upload-modal">
+        <div class="modal-content upload-modal-content">
+            <span class="close-modal" id="close-upload-modal">&times;</span>
+            <h2 class="upload-title">上传动漫图片</h2>
+            <div class="upload-area" id="upload-area">
+                <div class="upload-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <p class="upload-text">点击或拖拽图片到此处上传</p>
+                <p class="upload-hint">支持 JPG、PNG、GIF 格式，最大 10MB</p>
+                <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
+                <button class="select-file-btn" id="select-file-btn">选择文件</button>
+            </div>
+            <div class="upload-preview" id="upload-preview" style="display: none;">
+                <h3>预览</h3>
+                <div class="preview-grid" id="preview-grid"></div>
+            </div>
+            <div class="upload-form" id="upload-form" style="display: none;">
+                <div class="form-group">
+                    <label for="upload-title">作品名称</label>
+                    <input type="text" id="upload-title-input" placeholder="请输入作品名称">
+                </div>
+                <div class="form-group">
+                    <label for="upload-category">选择分类</label>
+                    <select id="upload-category-select">
+                        <option value="">请选择分类</option>
+                        <option value="动漫壁纸">动漫壁纸</option>
+                        <option value="二次元插画">二次元插画</option>
+                        <option value="古风动漫">古风动漫</option>
+                        <option value="角色头像">角色头像</option>
+                        <option value="治愈风景">治愈风景</option>
+                        <option value="同人作品">同人作品</option>
+                        <option value="高清横屏">高清横屏</option>
+                        <option value="高清竖屏">高清竖屏</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="upload-tags">添加标签</label>
+                    <input type="text" id="upload-tags-input" placeholder="用空格分隔多个标签，如：日系 少女 唯美">
+                </div>
+                <div class="form-group">
+                    <label for="upload-description">作品简介</label>
+                    <textarea id="upload-description-input" rows="3" placeholder="请输入作品简介"></textarea>
+                </div>
+                <div class="upload-actions">
+                    <button class="action-btn cancel-upload-btn" id="cancel-upload-btn">取消</button>
+                    <button class="action-btn confirm-upload-btn" id="confirm-upload-btn">确认上传</button>
+                </div>
+            </div>
+            <div class="upload-progress" id="upload-progress" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-text" id="progress-text">上传中... 0%</p>
+            </div>
+            <div class="upload-success" id="upload-success" style="display: none;">
+                <div class="success-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="8 12 11 15 16 9"/>
+                    </svg>
+                </div>
+                <h3>上传成功！</h3>
+                <p>您的作品已成功上传，感谢您的分享！</p>
+                <button class="action-btn continue-upload-btn" id="continue-upload-btn">继续上传</button>
             </div>
         </div>
     </div>

@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initModal();
     initScrollEffects();
     initNavigation();
+    initUpload();
 });
 
 // 轮播图功能
@@ -618,5 +619,250 @@ if ('IntersectionObserver' in window) {
     
     document.querySelectorAll('img[data-src]').forEach(img => {
         imageObserver.observe(img);
+    });
+}
+
+// 上传功能
+function initUpload() {
+    const uploadBtn = document.getElementById('upload-btn');
+    const uploadModal = document.getElementById('upload-modal');
+    const closeUploadModal = document.getElementById('close-upload-modal');
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-input');
+    const selectFileBtn = document.getElementById('select-file-btn');
+    const uploadPreview = document.getElementById('upload-preview');
+    const previewGrid = document.getElementById('preview-grid');
+    const uploadForm = document.getElementById('upload-form');
+    const cancelUploadBtn = document.getElementById('cancel-upload-btn');
+    const confirmUploadBtn = document.getElementById('confirm-upload-btn');
+    const uploadProgress = document.getElementById('upload-progress');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const uploadSuccess = document.getElementById('upload-success');
+    const continueUploadBtn = document.getElementById('continue-upload-btn');
+    
+    let selectedFiles = [];
+    
+    // 打开上传模态框
+    uploadBtn.addEventListener('click', () => {
+        resetUploadModal();
+        uploadModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    });
+    
+    // 关闭上传模态框
+    function closeUploadModalFunc() {
+        uploadModal.classList.remove('active');
+        document.body.style.overflow = '';
+        resetUploadModal();
+    }
+    
+    closeUploadModal.addEventListener('click', closeUploadModalFunc);
+    
+    // 点击模态框外部关闭
+    uploadModal.addEventListener('click', (e) => {
+        if (e.target === uploadModal) {
+            closeUploadModalFunc();
+        }
+    });
+    
+    // ESC键关闭
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && uploadModal.classList.contains('active')) {
+            closeUploadModalFunc();
+        }
+    });
+    
+    // 选择文件按钮
+    selectFileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+    });
+    
+    // 点击上传区域选择文件
+    uploadArea.addEventListener('click', (e) => {
+        if (e.target !== selectFileBtn) {
+            fileInput.click();
+        }
+    });
+    
+    // 文件选择变化
+    fileInput.addEventListener('change', handleFileSelect);
+    
+    // 拖拽上传功能
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        handleFiles(files);
+    });
+    
+    // 处理文件选择
+    function handleFileSelect(e) {
+        const files = e.target.files;
+        handleFiles(files);
+    }
+    
+    // 处理文件
+    function handleFiles(files) {
+        if (!files || files.length === 0) return;
+        
+        // 过滤图片文件
+        const imageFiles = Array.from(files).filter(file => 
+            file.type.startsWith('image/')
+        );
+        
+        if (imageFiles.length === 0) {
+            alert('请选择有效的图片文件（JPG、PNG、GIF等）');
+            return;
+        }
+        
+        // 检查文件大小
+        const validFiles = imageFiles.filter(file => {
+            if (file.size > 10 * 1024 * 1024) {
+                alert(`文件 ${file.name} 超过10MB限制，已跳过`);
+                return false;
+            }
+            return true;
+        });
+        
+        if (validFiles.length === 0) return;
+        
+        selectedFiles = validFiles;
+        
+        // 显示预览
+        showPreview(selectedFiles);
+        
+        // 显示表单
+        uploadArea.style.display = 'none';
+        uploadPreview.style.display = 'block';
+        uploadForm.style.display = 'block';
+    }
+    
+    // 显示预览
+    function showPreview(files) {
+        previewGrid.innerHTML = '';
+        
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                previewItem.innerHTML = `
+                    <img src="${e.target.result}" alt="${file.name}">
+                    <button class="preview-remove" data-index="${index}">×</button>
+                `;
+                
+                previewGrid.appendChild(previewItem);
+                
+                // 删除按钮事件
+                const removeBtn = previewItem.querySelector('.preview-remove');
+                removeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const removeIndex = parseInt(removeBtn.dataset.index);
+                    removeFile(removeIndex);
+                });
+            };
+            
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    // 删除文件
+    function removeFile(index) {
+        selectedFiles.splice(index, 1);
+        
+        if (selectedFiles.length === 0) {
+            // 没有文件了，重置
+            resetUploadModal();
+        } else {
+            // 重新显示预览
+            showPreview(selectedFiles);
+        }
+    }
+    
+    // 重置上传模态框
+    function resetUploadModal() {
+        selectedFiles = [];
+        fileInput.value = '';
+        
+        uploadArea.style.display = 'block';
+        uploadPreview.style.display = 'none';
+        uploadForm.style.display = 'none';
+        uploadProgress.style.display = 'none';
+        uploadSuccess.style.display = 'none';
+        
+        // 清空表单
+        document.getElementById('upload-title-input').value = '';
+        document.getElementById('upload-category-select').value = '';
+        document.getElementById('upload-tags-input').value = '';
+        document.getElementById('upload-description-input').value = '';
+    }
+    
+    // 取消上传
+    cancelUploadBtn.addEventListener('click', () => {
+        closeUploadModalFunc();
+    });
+    
+    // 确认上传
+    confirmUploadBtn.addEventListener('click', () => {
+        const title = document.getElementById('upload-title-input').value.trim();
+        const category = document.getElementById('upload-category-select').value;
+        
+        if (!title) {
+            alert('请输入作品名称');
+            return;
+        }
+        
+        if (!category) {
+            alert('请选择分类');
+            return;
+        }
+        
+        // 模拟上传
+        simulateUpload();
+    });
+    
+    // 模拟上传
+    function simulateUpload() {
+        // 隐藏表单，显示进度
+        uploadForm.style.display = 'none';
+        uploadProgress.style.display = 'block';
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress > 100) progress = 100;
+            
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `上传中... ${Math.round(progress)}%`;
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                
+                // 显示成功
+                setTimeout(() => {
+                    uploadProgress.style.display = 'none';
+                    uploadSuccess.style.display = 'block';
+                }, 500);
+            }
+        }, 200);
+    }
+    
+    // 继续上传
+    continueUploadBtn.addEventListener('click', () => {
+        resetUploadModal();
     });
 }
